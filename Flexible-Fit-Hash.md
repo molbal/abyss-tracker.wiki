@@ -3,7 +3,7 @@
 FFH is the main way in the Abyss Tracker groups similar fits together that is useful for merging fits for stats or matching 3rd party fits with existing Abyss Tracker fits.
 
 ## Methodology
-We start with an EFT file such as this:
+We start with an EFT file such as this, and trim it  from whitespace in the beginning and the end of it:
 ```
 [Gila, Easy passive Gila]
 
@@ -38,7 +38,23 @@ Valkyrie II x2
 
 First we take its first line and extract the ship name between the opening `]` character and the first comma `,` in this case it will be `Gila`
 
-## Abyss Tracker implementation
+Then iterate through the remaining lines and:
+
+- Trim whitespace from each line's start and end
+- Skip empty lines
+- Remove cargo charges such as `, Caldari Navy Nova Light Missile` 
+- Skip all items that does not go in the `"high", "mid", "low", "rig"` slots
+- Remove plural markers such as `x1000` 
+
+After the input is 'clean' we take each item's IDs and create an array of them. Next step is sorting the IDs in ascending order, and concatenating it with the ship name using semicolons `;` so it looks like this:
+
+`Gila;1877;1877;1877;1877;2281;2281;4405;4405;4405;15766;16505;31812;31812;31812;31930;31930;31930`
+
+Next, we take its md5 hash and we are done:
+
+`e892eac7e0c39ec6cb683211aed4f40a`
+
+## Example implementation
 Its calculated this way (https://github.com/molbal/abyss-tracker/blob/master/app/Http/Controllers/EFT/FitHelper.php#L184). This is the reference implementation.
 
 ```php
@@ -74,4 +90,26 @@ function getFitFFH(string $eft): string {
 }
 ```
 
+## Related API endpoints
 
+### Filter fits using FFH
+
+The https://abyss.eve-nt.uk/docs/#list-fits list fits endpoint accepts a `flexibleFitHash` parameter, that filters fits with FFH, as expected.
+
+### Get FFH of a fit
+
+The https://abyss.eve-nt.uk/docs/#get-a-single-fit endpoint returns the fit's `FFH`, calculated by the Abyss Tracker.
+
+## FAQ
+
+**Why does the pre-hash FFH contains the ship's NAME and but the ID of the modules?**
+
+I forgot why I made it like this, probably I made a mistake and it stayed this way.
+
+
+
+**Does it really work?**
+
+Yes, it does, it powers the 'almost identical fits' section:
+
+![](https://i.imgur.com/FlSzIJ5.png)
