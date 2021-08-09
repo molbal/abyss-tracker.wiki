@@ -100,6 +100,10 @@ The https://abyss.eve-nt.uk/docs/#list-fits list fits endpoint accepts a `flexib
 
 The https://abyss.eve-nt.uk/docs/#get-a-single-fit endpoint returns the fit's `FFH`, calculated by the Abyss Tracker.
 
+### Make the Abyss Tracker calculate the hash
+
+The Abyss Tracker can calculate the FFH from the EFT for you: https://abyss.eve-nt.uk/docs/#calculate-flexible-fit-hash
+
 ## FAQ
 
 **Why does the pre-hash FFH contains the ship's NAME and but the ID of the modules?**
